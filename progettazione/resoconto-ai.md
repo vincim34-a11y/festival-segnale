@@ -1,0 +1,11 @@
+# Resoconto dell'uso dell'AI — Festival Segnale
+
+## Sessione 1 — Modellazione dati JSON e documentazione (`SCHEMA.md`)
+- **Che cosa ho chiesto**: ho fornito all'AI i file iniziali della consegna (`eventi` e `sedi`) insieme al codice esistente di `programma.html`, `info.html` e `style.css`, chiedendo di completare i due file JSON e redigere la scheda dati `dati/SCHEMA.md`.
+- **Che cosa ho usato, modificato o scartato**: ho usato i record generati per `dati/sedi.json` (3 sedi) e `dati/eventi.json` (6 eventi collegati tramite `sede_id`) e la documentazione strutturata con diagramma Mermaid in `dati/SCHEMA.md`, verificando che testi, date, orari e percorsi SVG coincidessero esattamente con quelli del mio sito.
+- **Problemi riscontrati e soluzioni**: inizialmente avevo modificato solo `programma.html` lasciando `SCHEMA.md` non salvato e i JSON ancora incompleti, quindi la pagina restava sullo stato di caricamento; salvando tutti i file nella cartella `dati/` il problema si è risolto.
+
+## Sessione 2 — Generazione dinamica del programma e integrazione API Meteo
+- **Che cosa ho chiesto**: ho chiesto di sostituire le schede statiche in `programma.html` con il caricamento asincrono via `fetch` in `script.js` e di aggiungere in `info.html` la sezione *Meteo a Torino adesso* collegata all'API pubblica Open-Meteo, mantenendo lo stile visivo del sito.
+- **Che cosa ho usato, modificato o scartato**: ho integrato il codice JavaScript per leggere `eventi.json` e `sedi.json` in parallelo (`Promise.all`), gestire gli stati di caricamento, lista vuota, errore di rete e `sede_id` mancante («Sede da definire»), oltre al blocco meteo con indicazione di temperatura, vento, ora del dato, nota esplicativa e licenza CC BY 4.0 di Open-Meteo.
+- **Come ho verificato**: ho eseguito tutte e cinque le verifiche richieste in Live Preview (cambio nome sede, `[]` in `eventi.json`, rinomina temporanea di `sedi.json`, `sede_id` inesistente ed errore nell'URL di Open-Meteo), ripristinando ogni volta i file originali e controllando la visualizzazione sia a larghezza telefono che desktop.

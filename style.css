@@ -347,3 +347,33 @@ h3 {
 .indirizzi li {
   margin-bottom: 0.75rem;
 }
+.meteo-box {
+  padding: 1.25rem;
+  border: 1px solid #b7c0b7;
+  border-left: 4px solid var(--colore-primario);
+  border-radius: 0.75rem;
+  background: #ffffff;
+}
+
+.meteo-stato {
+  margin-top: 0;
+  font-weight: 600;
+}
+
+.meteo-dati {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+  margin-bottom: 1rem;
+}
+
+.meteo-valore {
+  margin: 0;
+}
+
+.meteo-nota,
+.meteo-fonte {
+  margin: 0.5rem 0 0;
+  color: #46564b;
+  font-size: 0.875rem;
+}
