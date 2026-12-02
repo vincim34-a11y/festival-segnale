@@ -377,3 +377,26 @@ h3 {
   color: #46564b;
   font-size: 0.875rem;
 }
+.notizie-box {
+  padding: 1.25rem;
+  border: 1px solid #b7c0b7;
+  border-left: 4px solid var(--colore-primario);
+  border-radius: 0.75rem;
+  background: #ffffff;
+}
+
+.notizie-lista {
+  margin: 0 0 1rem;
+  padding-left: 1.25rem;
+}
+
+.notizie-lista li {
+  margin-bottom: 0.75rem;
+}
+
+.notizie-data {
+  display: block;
+  color: #46564b;
+  font-size: 0.875rem;
+  font-weight: 600;
+}

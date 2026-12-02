@@ -18,23 +18,49 @@ if (luoghiSlider && typeof Swiper !== "undefined") {
   });
 }
 
-// 2. Generazione dinamica del programma da dati/eventi.json e dati/sedi.json
+// Funzione di supporto per leggere un CSV pubblicato con fetch + Papa Parse
+async function leggiCsvDaUrl(url) {
+  const risposta = await fetch(url);
+  if (!risposta.ok) {
+    throw new Error("Impossibile scaricare il CSV.");
+  }
+  const testoCsv = await risposta.text();
+
+  if (typeof Papa === "undefined") {
+    throw new Error("Libreria Papa Parse non caricata.");
+  }
+
+  const risultato = Papa.parse(testoCsv, {
+    header: true,
+    skipEmptyLines: true
+  });
+
+  return risultato.data || [];
+}
+
+// 2. Generazione dinamica del programma da Google Fogli (CSV)
 const grigliaEventi = document.getElementById("griglia-eventi");
 const statoProgramma = document.getElementById("stato-programma");
 
+const URL_CSV_SEDI =
+  "https://docs.google.com/spreadsheets/d/e/2PACX-1vT_wuRwBravUcBxout70kxwJ8zNpY4FfzSqQ1bJ9DZ3cvDJRG5khBXeJfiH3xjqosK_qIn-ykma0HkL/pub?gid=66126806&single=true&output=csv";
+const URL_CSV_EVENTI =
+  "https://docs.google.com/spreadsheets/d/e/2PACX-1vT_wuRwBravUcBxout70kxwJ8zNpY4FfzSqQ1bJ9DZ3cvDJRG5khBXeJfiH3xjqosK_qIn-ykma0HkL/pub?gid=928257419&single=true&output=csv";
+
 function formattaDataEvento(dataIso) {
+  const pulita = String(dataIso || "").trim();
   const dateMap = {
     "2026-06-12": "Venerdì 12 giugno",
     "2026-06-13": "Sabato 13 giugno"
   };
 
-  if (dateMap[dataIso]) {
-    return dateMap[dataIso];
+  if (dateMap[pulita]) {
+    return dateMap[pulita];
   }
 
-  const data = new Date(dataIso + "T00:00:00");
+  const data = new Date(pulita + "T00:00:00");
   if (Number.isNaN(data.getTime())) {
-    return dataIso;
+    return pulita;
   }
 
   const formattata = data.toLocaleDateString("it-IT", {
@@ -53,17 +79,10 @@ async function caricaProgramma() {
   grigliaEventi.innerHTML = "";
 
   try {
-    const [rispostaEventi, rispostaSedi] = await Promise.all([
-      fetch("dati/eventi.json"),
-      fetch("dati/sedi.json")
+    const [eventi, sedi] = await Promise.all([
+      leggiCsvDaUrl(URL_CSV_EVENTI),
+      leggiCsvDaUrl(URL_CSV_SEDI)
     ]);
-
-    if (!rispostaEventi.ok || !rispostaSedi.ok) {
-      throw new Error("Impossibile leggere uno dei file JSON.");
-    }
-
-    const eventi = await rispostaEventi.json();
-    const sedi = await rispostaSedi.json();
 
     if (!Array.isArray(eventi) || eventi.length === 0) {
       statoProgramma.textContent = "Nessun evento in programma al momento.";
@@ -73,21 +92,25 @@ async function caricaProgramma() {
     const mappaSedi = new Map();
     if (Array.isArray(sedi)) {
       sedi.forEach((sede) => {
-        mappaSedi.set(sede.id, sede.nome);
+        const idSede = String(sede.id || "").trim();
+        if (idSede) {
+          mappaSedi.set(idSede, String(sede.nome || "").trim());
+        }
       });
     }
 
     statoProgramma.hidden = true;
 
     eventi.forEach((evento) => {
-      const nomeSede = mappaSedi.get(evento.sede_id) || "Sede da definire";
+      const idSedeEvento = String(evento.sede_id || "").trim();
+      const nomeSede = mappaSedi.get(idSedeEvento) || "Sede da definire";
 
       const articolo = document.createElement("article");
       articolo.className = "event-card";
 
       const img = document.createElement("img");
-      img.src = evento.immagine;
-      img.alt = evento.immagine_alt || evento.titolo;
+      img.src = String(evento.immagine || "").trim();
+      img.alt = String(evento.immagine_alt || evento.titolo || "").trim();
       img.width = 900;
       img.height = 600;
 
@@ -96,13 +119,13 @@ async function caricaProgramma() {
 
       const meta = document.createElement("p");
       meta.className = "event-meta";
-      meta.textContent = `${formattaDataEvento(evento.data)} · ${evento.orario} · ${evento.categoria}`;
+      meta.textContent = `${formattaDataEvento(evento.data)} · ${String(evento.orario || "").trim()} · ${String(evento.categoria || "").trim()}`;
 
       const titolo = document.createElement("h3");
-      titolo.textContent = evento.titolo;
+      titolo.textContent = String(evento.titolo || "").trim();
 
       const descrizione = document.createElement("p");
-      descrizione.textContent = evento.descrizione;
+      descrizione.textContent = String(evento.descrizione || "").trim();
 
       const luogo = document.createElement("p");
       luogo.className = "event-place";
@@ -122,11 +145,13 @@ async function caricaProgramma() {
     });
   } catch (errore) {
     statoProgramma.hidden = false;
-    statoProgramma.textContent = "Errore nel caricamento del programma. Impossibile leggere i file dei dati.";
+    statoProgramma.textContent =
+      "Errore nel caricamento del programma. Impossibile leggere i dati dal foglio pubblicato.";
   }
 }
 
 caricaProgramma();
+
 // 3. Meteo a Torino adesso (attivo solo su info.html)
 const meteoStato = document.getElementById("meteo-stato");
 const meteoDati = document.getElementById("meteo-dati");
@@ -178,3 +203,77 @@ async function caricaMeteoTorino() {
 }
 
 caricaMeteoTorino();
+
+// 4. Notizie da Torino (attivo solo su index.html)
+const notizieStato = document.getElementById("notizie-stato");
+const notizieLista = document.getElementById("notizie-lista");
+
+const URL_CSV_NOTIZIE =
+  "https://docs.google.com/spreadsheets/d/e/2PACX-1vT_wuRwBravUcBxout70kxwJ8zNpY4FfzSqQ1bJ9DZ3cvDJRG5khBXeJfiH3xjqosK_qIn-ykma0HkL/pub?gid=229653607&single=true&output=csv";
+
+function formattaDataNotizia(testoData) {
+  const pulita = String(testoData || "").trim();
+  if (!pulita) return "";
+
+  const data = new Date(pulita);
+  if (Number.isNaN(data.getTime())) {
+    return pulita;
+  }
+
+  return data.toLocaleDateString("it-IT", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+}
+
+async function caricaNotizieTorino() {
+  if (!notizieStato || !notizieLista) return;
+
+  try {
+    const righe = await leggiCsvDaUrl(URL_CSV_NOTIZIE);
+    const notizieValide = righe
+      .filter((riga) => riga.titolo && riga.link)
+      .slice(0, 5);
+
+    if (notizieValide.length === 0) {
+      notizieStato.textContent = "Nessuna notizia disponibile al momento.";
+      return;
+    }
+
+    notizieLista.innerHTML = "";
+
+    notizieValide.forEach((notizia) => {
+      const li = document.createElement("li");
+
+      const dataFormattata = formattaDataNotizia(notizia.data);
+      if (dataFormattata) {
+        const spanData = document.createElement("span");
+        spanData.className = "notizie-data";
+        spanData.textContent = dataFormattata;
+        li.appendChild(spanData);
+      }
+
+      const link = document.createElement("a");
+      link.href = String(notizia.link).trim();
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = String(notizia.titolo).trim();
+
+      li.appendChild(link);
+      notizieLista.appendChild(li);
+    });
+
+    notizieStato.hidden = true;
+    notizieLista.hidden = false;
+  } catch (errore) {
+    notizieLista.hidden = true;
+    notizieStato.hidden = false;
+    notizieStato.textContent =
+      "Impossibile caricare le notizie da Torino in questo momento.";
+  }
+}
+
+caricaNotizieTorino();

@@ -16,7 +16,6 @@
       <a class="brand" href="index.html">Segnale<span>Festival di design</span></a>
       <nav aria-label="Navigazione principale">
         <a href="index.html" aria-current="page">Home</a>
-        <!-- Da completare: collegare questa voce alla pagina Programma. -->
         <a href="programma.html">Programma</a>
         <a href="info.html">Info e luoghi</a>
       </nav>
@@ -29,7 +28,6 @@
       <h1 id="titolo-home">Il design lascia un segnale.</h1>
       <p class="lead">Due giorni per incontrare persone, esplorare materiali e guardare la città con occhi nuovi.</p>
       <p class="reading-text">Segnale è un festival immaginario dedicato al design e alla comunicazione visiva. Incontri, laboratori e mostre mettono in dialogo idee, oggetti e spazi. Non servono conoscenze specialistiche: basta la curiosità.</p>
-      <!-- Da completare: anche questo collegamento deve aprire il Programma. -->
       <a class="button-link" href="programma.html">Esplora il programma</a>
     </section>
 
@@ -49,8 +47,24 @@
       </ul>
       <p class="reading-text">Festival, sedi ed eventi sono inventati per questa esercitazione. Non rappresentano un evento reale.</p>
     </section>
+
+    <section class="content-section" aria-labelledby="titolo-notizie">
+      <h2 id="titolo-notizie">Notizie da Torino</h2>
+      <div class="notizie-box" aria-live="polite">
+        <p id="notizie-stato" class="meteo-stato">Caricamento delle notizie da Torino in corso...</p>
+        <ul id="notizie-lista" class="notizie-lista" hidden></ul>
+        <p class="meteo-fonte">Notizie dal feed RSS di <a href="https://www.ansa.it/piemonte/" target="_blank" rel="noopener noreferrer">ANSA Piemonte</a>. I contenuti appartengono ad ANSA.</p>
+      </div>
+    </section>
   </main>
 
-  <footer class="site-footer"><div class="container"><p>Segnale · Progetto didattico · Festival immaginario</p></div></footer>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Segnale · Progetto didattico · Festival immaginario</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>
