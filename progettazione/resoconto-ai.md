@@ -15,3 +15,14 @@
 - **Che cosa ho usato, modificato o scartato**: ho creato i file `dati/sedi.csv` e `dati/eventi.csv`, importato le schede su Google Fogli (`eventi`, `sedi` e `notizie` con formula `IMPORTFEED`), collegato i tre URL CSV pubblicati in `script.js` tramite `fetch` e Papa Parse, e aggiornato la documentazione in `dati/SCHEMA.md`.
 - **Problemi riscontrati e soluzioni**: inizialmente gli URL CSV di `sedi` ed `eventi` erano invertiti rispetto all'ordine di importazione nel foglio Google, mostrando schede vuote con «Sede da definire»; invertendo i due riferimenti `gid` in `script.js` il Programma ha caricato correttamente tutte le schede.
 - **Come ho verificato**: ho eseguito tutte le verifiche in Live Preview (modifica nome sede dal foglio senza commit, `sede_id` inesistente, taglio temporaneo delle righe degli eventi ed errori negli URL CSV di eventi e notizie), controllando poi la resa responsive su telefono e desktop.
+
+## Sessione 4 — Migrazione dei dati su Supabase
+
+- **Obiettivo:** sostituire il foglio Google con un database relazionale su Supabase per le tabelle `sedi` ed `eventi` e generare dinamicamente da database sia il **Programma** (`programma.html`) sia la galleria e le schede delle sedi in **Info e luoghi** (`info.html`).
+- **Attività svolte:**
+  - Creato il progetto su Supabase e importate le tabelle `sedi` ed `eventi` dai CSV, impostando `id` (`int8`) come chiave primaria su entrambe e creando il vincolo di chiave esterna `eventi.sede_id` → `sedi.id`.
+  - Attivata la Row Level Security (RLS) con regola di sola lettura (`SELECT` per `public`) e concessi i privilegi `grant select` al ruolo `anon`, esponendo entrambe le tabelle nelle impostazioni Data API.
+  - Sostituita la libreria Papa Parse con `@supabase/supabase-js` in `programma.html` e `info.html`.
+  - Aggiornato `script.js` per interrogare `eventi` e `sedi` tramite `supabase.createClient(...)`, popolando il Programma e generando in `info.html` sia le slide della galleria Swiper (configurata a slide singola e avviata solo dopo il caricamento delle immagini) sia le schede delle singole sedi con i rispettivi appuntamenti.
+  - Aggiornata la documentazione dello schema dati in `dati/SCHEMA.md`.
+- **Verifica:** controllati in Live Preview il caricamento dinamico degli eventi nel Programma, il funzionamento della galleria a slide singola e delle schede in Info e luoghi, la mappa uMap, il meteo di Torino e le notizie nella Home.

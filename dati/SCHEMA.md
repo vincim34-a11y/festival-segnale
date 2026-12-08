@@ -1,74 +1,59 @@
-# Scheda dati — Festival Segnale
+# Segnale — Scheda dati e schema
 
-## 1. Entità
-Il modello dati del programma è composto da due entità principali gestite tramite un **foglio di calcolo Google pubblicato sul web** in formato CSV (mentre i file `dati/eventi.json`, `dati/sedi.json`, `dati/eventi.csv` e `dati/sedi.csv` restano nella repository come copia locale di riferimento):
-- **Evento** (scheda `eventi` del foglio Google): rappresenta ogni singolo appuntamento del programma del festival (incontri, laboratori, mostre).
-- **Sede** (scheda `sedi` del foglio Google): rappresenta ciascuno dei luoghi fisici di Torino che ospitano gli appuntamenti del festival.
+1. **Entità:** Sede ed Evento.
+2. **Campi, tipi ed esempi:** nelle tabelle seguenti; i dati sono archiviati in due tabelle collegate su **Supabase** (PostgreSQL).
+3. **Chiavi primarie:** `id` numerico intero (`int8`) univoco e stabile in ciascuna entità. Sede 1 ed Evento 1 sono record diversi: gli identificativi sono univoci nella propria entità.
+4. **Relazione:** una sede può ospitare zero o più eventi; ogni evento del Programma ha una sede. `eventi.sede_id` (`int8`) è una chiave esterna (`Foreign Key`) verso `sedi.id`, che impedisce l’inserimento di sedi inesistenti.
+5. **Quantità:** sei eventi e tre sedi.
+6. **Aggiornamento e sicurezza:** la redazione modifica i record dal pannello **Table Editor** di Supabase, senza toccare il codice e senza commit. Entrambe le tabelle hanno **Row Level Security (RLS)** attiva con una regola di sola lettura (`SELECT` per tutti, condizione `true`) e permesso `grant select` al ruolo `anon`.
+7. **Pagine:** **Programma** mostra le schede degli eventi con il nome della sede; **Info e luoghi** genera dai dati la galleria fotografica delle sedi e le relative schede con gli appuntamenti ospitati.
 
-*(In aggiunta, per la sezione facoltativa della Home, il foglio include una terza scheda `notizie` alimentata tramite `IMPORTFEED` dal feed RSS di ANSA Piemonte con i campi `titolo`, `link`, `data`).*
+| Sede | Tipo | Esempio |
+| --- | --- | --- |
+| id | int8 (PK) | 1 |
+| nome | text | Officina Nord — Sede centrale |
+| indirizzo | text | Corso Duca degli Abruzzi 24, Torino |
+| luogo | text | Politecnico, sede centrale |
+| immagine | text | assets/luoghi/sede-centrale.jpg |
+| immagine_alt | text | Facciata della sede centrale del Politecnico, con l’ingresso su corso Duca degli Abruzzi |
+| latitudine | float8 | 45.0619 |
+| longitudine | float8 | 7.6607 |
 
-## 2. Campi di ciascuna entità
+| Evento | Tipo | Esempio |
+| --- | --- | --- |
+| id | int8 (PK) | 1 |
+| titolo | text | Lettere in movimento |
+| data | text (AAAA-MM-GG) | 2026-06-12 |
+| orario | text (HH:MM) | 10:00 |
+| categoria | text | Incontro |
+| descrizione | text | Come cambia un messaggio quando cambiano le lettere? |
+| immagine | text | assets/lettere-in-movimento.svg |
+| immagine_alt | text | Lettere geometriche disposte su una griglia |
+| sede_id | int8 (FK → sedi.id) | 1 |
 
-### Entità `Sede` (scheda `sedi`)
-| Campo | Tipo nel CSV | Descrizione | Esempio |
-| :--- | :--- | :--- | :--- |
-| `id` | Stringa (identificativo numerico) | Identificativo univoco della sede | `"1"` |
-| `nome` | Stringa | Denominazione della sede nel festival e riferimento reale | `"Officina Nord — Sede centrale"` |
-| `indirizzo` | Stringa | Via/corso, numero civico e città della sede | `"Corso Duca degli Abruzzi 24, Torino"` |
-
-### Entità `Evento` (scheda `eventi`)
-| Campo | Tipo nel CSV | Descrizione | Esempio |
-| :--- | :--- | :--- | :--- |
-| `id` | Stringa (identificativo numerico) | Identificativo univoco dell'evento | `"1"` |
-| `titolo` | Stringa | Titolo dell'appuntamento | `"Lettere in movimento"` |
-| `data` | Stringa (ISO `YYYY-MM-DD`) | Giorno in cui si svolge l'evento | `"2026-06-12"` |
-| `orario` | Stringa (`HH:MM`) | Ora di inizio dell'appuntamento | `"10:00"` |
-| `categoria` | Stringa | Tipologia di attività (`Incontro`, `Laboratorio`, `Mostra`) | `"Incontro"` |
-| `descrizione` | Stringa | Breve testo descrittivo dell'evento | `"Come cambia un messaggio quando cambiano le lettere? Un incontro su tipografia, ritmo e comunicazione visiva."` |
-| `immagine` | Stringa (percorso relativo) | Percorso dell'illustrazione SVG associata | `"assets/lettere-in-movimento.svg"` |
-| `immagine_alt` | Stringa | Testo alternativo accessibile per l'immagine | `"Lettere geometriche disposte su una griglia"` |
-| `sede_id` | Stringa (chiave esterna) | Riferimento all'`id` della sede nella scheda `sedi` | `"1"` |
-
-## 3. Chiave primaria
-- **Sede**: il campo `id` (univoco all'interno della scheda `sedi` e stabile nel tempo).
-- **Evento**: il campo `id` (univoco all'interno della scheda `eventi` e stabile nel tempo; non deve essere necessariamente consecutivo).
-
-## 4. Relazione tra le entità
-Tra **Sede** ed **Evento** esiste una relazione **uno-a-molti (1:N)**:
-- Una **Sede** può ospitare più **Eventi** (nel progetto attuale, 2 eventi per sede).
-- Ogni **Evento** si svolge in una sola **Sede**, richiamata tramite il campo `Evento.sede_id`, che fa riferimento a `Sede.id`. Nome e indirizzo della sede non sono ripetuti nella scheda `eventi`, evitando duplicazioni.
-
-## 5. Quantità dei record
-- **6 eventi** nella scheda `eventi` (tre per venerdì 12 giugno 2026 e tre per sabato 13 giugno 2026).
-- **3 sedi** nella scheda `sedi` (`Officina Nord — Sede centrale`, `Spazio Forma — Politecnico al Valentino`, `Cortile Comune — Sede di Mirafiori`).
-
-## 6. Aggiornamento e pubblicazione dei dati
-- **Chi aggiorna i dati**: la redazione o gli organizzatori del festival che hanno accesso in modifica al foglio Google (in questo progetto didattico, l'autrice del foglio).
-- **Come avviene l'aggiornamento**: i dati vengono modificati direttamente nelle celle del foglio Google (`Segnale — dati`), già pubblicato sul web in formato CSV. Il sito legge in tempo reale i flussi CSV pubblicati, quindi qualsiasi modifica a eventi o sedi si riflette sul sito **senza dover toccare il codice né effettuare nuovi commit** nella repository GitHub.
-
-## 7. Che cosa mostra la pagina `programma.html`
-La pagina `programma.html` scarica in modo asincrono i due flussi CSV pubblicati delle schede `eventi` e `sedi` tramite `fetch`, li converte in oggetti JavaScript con la libreria **Papa Parse**, abbina ogni evento alla relativa sede confrontando `Evento.sede_id` con `Sede.id` e genera dinamicamente nella griglia `.event-grid` una scheda (`<article class="event-card">`) per ciascun evento con illustrazione, data formattata, orario, categoria, titolo, descrizione e nome della sede. Gestisce inoltre gli stati di caricamento, assenza di eventi, errori di rete e l'eventuale `sede_id` non trovato (mostrando «Sede da definire»).
-
----
-
-## Schema Evento–Sede
+Da Supabase `id` e `sede_id` arrivano come numeri interi (`int8`). Nel codice JavaScript `sede_id` viene confrontato con `id` come numero; in caso di riferimento mancante compare il testo «Sede da definire».
 
 ```mermaid
 erDiagram
-    SEDE ||--o{ EVENTO : "ospita"
-    SEDE {
-        string id PK
-        string nome
-        string indirizzo
-    }
-    EVENTO {
-        string id PK
-        string titolo
-        string data
-        string orario
-        string categoria
-        string descrizione
-        string immagine
-        string immagine_alt
-        string sede_id FK
-    }
+  SEDE ||--o{ EVENTO : ospita
+  SEDE {
+    int8 id PK
+    text nome
+    text indirizzo
+    text luogo
+    text immagine
+    text immagine_alt
+    float8 latitudine
+    float8 longitudine
+  }
+  EVENTO {
+    int8 id PK
+    text titolo
+    text data
+    text orario
+    text categoria
+    text descrizione
+    text immagine
+    text immagine_alt
+    int8 sede_id FK
+  }
